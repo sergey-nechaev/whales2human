@@ -1,0 +1,16 @@
+# Do published movement results depend on the samples taken during a call?
+
+23 December 2026 · @sergey-nechaev with Claude Code (Opus 5.6) · written before any run · follows [the recount of #2042](https://github.com/DenisSergeevitch/whales2human/pull/2042)
+
+**Why.** In the S06 files, steps of heading, pitch and roll stand out within about a second of the annotated calls: 12.9% of windows against 2.5% two seconds earlier. Clicks that shake the sensor are a likely cause (#1493, #1671). A result that uses those samples may measure the sound and not the whale.
+
+**What is run.** The 191 published commands of the [compass audit](https://github.com/DenisSergeevitch/whales2human/pull/2118) that finish here without an error and read S06. Programs and files stay as they are. Only the arrays handed to the program change:
+
+- **hush:** from 0.2 s before the first click to 0.3 s after the last click of every S19A call on that tag, A, Aw, M, Mw, pitch, roll and head become a straight line between the samples on both sides. Head and roll go the short way round. Depth stays.
+- **sham:** the same, with each window moved to a random place 10 to 60 s away on the same tag that touches no call. This shows what cutting alone does.
+
+**Reading.** For each program whose output differs, I compare the result with the rule on its page. A verdict **depends on the call samples** if hush changes it and sham does not. If both change it, it is only fragile.
+
+**Limits known now.** The cut also removes real movement during calls. Calls absent from S19A stay in. A verdict that stays is no confirmation. S06 is reused.
+
+**Guess.** Most outputs change in the last digits. No verdict on a page changes.
