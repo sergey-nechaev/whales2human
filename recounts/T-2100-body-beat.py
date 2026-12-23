@@ -169,3 +169,15 @@ for nm, c in (("calls left out", 7), ("sham, same gaps 2.2 s later", 8)):
     show(nm+", both sensors", *arr([(r[0], r[c][0], r[5], r[6]) for r in R3 if r[c] and r[c][2]]))
     show(nm+", rows of the page", *arr([(r[0], r[c][0], r[5], r[6]) for r in R3 if r[4] and r[c]]))
 t = np.array([r[0] for r in R3 if r[4]]); print("   the 37 returns span", round((t.max()-t.min())/60), "min; runs with gaps over 60 s:", 1+int((np.diff(np.sort(t)) > 60).sum()))
+# --- third addition, exploratory, 23 December, after the comment was posted: the p of E treats 37 returns as independent ---
+print("G. exploratory: 2 March, whole runs exchanged (a new run after 60 s without a return) and the whole series turned")
+def runs(nm, t, H, P, Y):
+    o = t.argsort(); t, H, Y = t[o], H[o], Y[o]; n = len(t); r = np.r_[0, np.cumsum(np.diff(t) > 60)]; m = r[-1]+1; size = np.bincount(r)
+    C = np.cos(2*np.pi*Y[:, None]/H[None]); M = np.array([[C[np.ix_(r == a, r == b)].mean() for b in range(m)] for a in range(m)])
+    st = lambda q: (size*M[np.arange(m), q]).sum()/n
+    v = st(np.arange(m)); z = np.array([st(rng.permutation(m)) for _ in range(9999)])
+    turn = np.array([C[np.arange(n), (np.arange(n)+s) % n].mean() for s in range(n)])
+    print("  ", nm, n, "returns in", m, "runs, sizes", *size, "| own run", round(v, 3), "other runs", round(z.mean(), 3), "p", round((1+(z >= v-1e-12).sum())/10000, 4),
+          "| own call", round(turn[0], 3), "turned", round(turn[1:].mean(), 3), "p", round((turn >= turn[0]-1e-12).mean(), 3))
+runs("both sensors", *arr([(r[0], r[2], r[5], r[6]) for r in R3 if r[4]]))
+runs("acceleration only", *arr([(r[0], r[2], r[5], r[6]) for r in R3 if r[3]]))
