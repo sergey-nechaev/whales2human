@@ -49,7 +49,7 @@ def build(path):
                 w = [(x[2], 2 if x[0] >= a[0]-8*S else 1) for x in h]; f = [y[2] for x, y in zip(h, h[1:]) if x[2] == a[2]]
                 w += [(x, 1) for x in f] + [(x, 2) for x in f[-1:]]
                 act = Q(1+sum(x[2] == c[2] for x in h), 3+len(h)); his = Q(1+sum(n for x, n in w if x == c[2]), 3+sum(n for _, n in w))
-                sh = lambda u: sg(D(u, z(b), z(c))-D(z(p), z(b), z(c))); n = s[i+1] if i+1 < len(s) else None
+                sh = lambda u, p=p, b=b, c=c: sg(D(u, z(b), z(c))-D(z(p), z(b), z(c))); n = s[i+1] if i+1 < len(s) else None
                 y = bool(n and n[0] <= a[0]+8*S and n[0]-end(a) >= 100000 and n[2] == c[2] and not (i+2 < len(s) and s[i+2][0] == n[0]))
                 g = rec[2:6]; g = "133+134" if g in ("133b", "134a") else g; o = {a[2]: "A-B-A", b[2]: "B-B-A", c[2]: "C-B-A"}.get(h[-2][2])
                 out.append(dict(g=g, y=y, act=float(act), his=his, o=o, sh=sh, za=z(a), pool=(rec, si, a[2], b[2], c[2]),
@@ -88,7 +88,13 @@ for nm, path in (("S01", sys.argv[1]), ("S19A", sys.argv[2])):
         return abs(s)/m**.5 > 1.96 if m else False
     print("C. planted odds per vote step: gate / found by B (normal approximation)")
     for r in (1, 1.5, 2, 3, 4, 8):
-        od = base/(1-base)*r**v; p = od/(1+od); a = np.zeros(2); gg = []
+        od = base/(1-base)*float(r)**v; p = od/(1+od); a = np.zeros(2); gg = []
         for _ in range(2000):
             yy = (rng.random(len(p)) < p).astype(float); q = losses(ar, yy); gg.append(q[1]-q[2]); a += gate(q), test(yy)
         print(f"   {r}: {a[0]/2000:.2f} / {a[1]/2000:.2f}   mean gain {np.mean(gg):+.4f}, 95% of draws {np.quantile(gg, .025):+.4f} to {np.quantile(gg, .975):+.4f}")
+    # --- added after the first full run, exploratory: a forecast from the order alone; 2 March alone ---
+    print("D. exploratory: order alone, its rate learned on the other dates"); pr = np.zeros(len(y))
+    for d in set(g):
+        for k in set(o): q = (g != d) & (o == k); pr[(g == d)&(o == k)] = (y[q].sum()+.5)/(q.sum()+1)
+    W = ar[1]; print("   equal-date loss order", round(((pr-y)**2)@W, 4), "history", round(l[1], 4), "shift", round(l[2], 4), "| each issue equal", *(round(np.mean((x-y)**2), 4) for x in (pr, ar[2][1], ar[2][2])))
+    m = g == "061b"; print("   weight of dates with at most five issues in the score:", round(sum(W[g == d].sum() for d in set(g) if (g == d).sum() <= 5), 3), "| issues", int(sum((g == d).sum() for d in set(g) if (g == d).sum() <= 5)))
