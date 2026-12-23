@@ -1,0 +1,11 @@
+#2097, written before my first run (their published numbers known).
+1. Recount the table of four measures, all partners and "certainly another".
+2. Pooled: per station-day the mean over the four measures of (same recording less 0.2-1.5 h), certain strangers,
+   days redrawn jointly. The page says every one of four intervals includes 0. If the pooled interval is above 0,
+   "being heard in the same minutes adds nothing certain" is too strong. Test seasons first, then development, then both.
+3. "1 = the same": divide by the mean square of the values in each subset. If the rise from +0.30 to +0.53 (course)
+   under the stricter rule goes away, it came from the spread of the subset and not from strangers being more alike.
+4. Errors of position: partners must be 1 and 2 km further than the swim limit. Likeness an hour apart should stay.
+5. Distance: same-recording and hour-apart strangers matched in distance.
+Added after the first run (exploratory): 6. pooled difference without each single day; 7. hour-apart likeness split into
+0.2-0.5, 0.5-1, 1-1.5 h: if it falls smoothly the extra of the same recording is closeness in time, not the moment.
