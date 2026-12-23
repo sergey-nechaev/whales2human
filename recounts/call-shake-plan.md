@@ -25,3 +25,9 @@ New replacement, written before its run:
 - **sham:** the same graft into the random call-free windows of the first plan.
 
 **Check first:** with the program of the #2042 recount, the share of windows with an angular jump at a call must fall to about the level beside it, and not to zero. The reading rule stays.
+
+## Amendment 2, before any program was run on the graft
+
+The check of amendment 1 passed at the call itself (5.1% against 3.3% beside it, 12.9% before), but the second *before* the first click kept 6.3%. [Finer timing](call-shake-timing.py): on 1,350 calls with no other call in the 3.2 s before them, acceleration changes more from about 0.6 s before the first click, by 55% at the click, and is back near 25% at 1.4 s. So 0.2 s was too narrow. **The windows are now 0.8 s before the first click to 0.8 s after the last one**, in both versions.
+
+This also limits the cause. The clicks in the table cannot shake a sensor before they sound. A filter that spreads a disturbance over half a second, a clock offset of a tag, or a real movement before the call are open.
