@@ -14,3 +14,14 @@
 **Limits known now.** The cut also removes real movement during calls. Calls absent from S19A stay in. A verdict that stays is no confirmation. S06 is reused.
 
 **Guess.** Most outputs change in the last digits. No verdict on a page changes.
+
+## Amendment 1, after seeing the first run
+
+The first run is discarded as a test. **The straight line is itself an artefact:** it says that the whale did not move at all during a call. Calls come in series, so the seconds after a call hold more flattened samples than the seconds before it, and movement seems to fall after a call. In `heard_call.py --followup` this alone moved p from .10 to .0015. The sham cuts lie away from calls and cannot show it.
+
+New replacement, written before its run:
+
+- **graft:** the same windows. The straight line stays, and the wiggle around it is copied from the nearest stretch of equal length on the same tag that touches no call, before or after. All channels use the same stretch. The whale keeps moving as it did nearby, and only what belongs to the call itself goes.
+- **sham:** the same graft into the random call-free windows of the first plan.
+
+**Check first:** with the program of the #2042 recount, the share of windows with an angular jump at a call must fall to about the level beside it, and not to zero. The reading rule stays.
