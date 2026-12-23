@@ -108,3 +108,64 @@ for kind in ("one", "many"):
             y = np.where(rng.random(len(Y)) < s, np.maximum(.2, z+rng.normal(0, .3, len(Y))), Y)
             a += rule(errs(q, y)); b += cosp(y)[2] < .05
         print(f"   {kind:5s} q {s:.2f}  rule {a/300:.2f}  cosine {b/300:.2f}")
+# --- added after the first run, exploratory: looser beats, half cycles, and the cosine on 2 March ---
+print("D. exploratory: whole multiples with looser jitter, and half cycles (gap = nearest k*H/2)")
+for kind, sd in (("many", .6), ("many", 1.), ("half", .3)):
+    for s in (.3, .5, 1):
+        a = b = b2 = 0
+        for _ in range(200):
+            h = H if kind == "many" else H/2
+            y = np.where(rng.random(len(Y)) < s, np.maximum(.2, h*np.maximum(1, np.round(Y/h))+rng.normal(0, sd, len(Y))), Y)
+            a += rule(errs(q, y)); b += cosp(y)[2] < .05
+        print(f"   {kind:5s} jitter {sd} q {s:.2f}  rule {a/200:.2f}  cosine {b/200:.2f}")
+print("E. exploratory: cosine on 2 March, H exchanged within tag and class, p one-sided")
+for nm, c in (("both sensors", 7), ("acceleration only", 6), ("any window", None)):
+    rr = [r for r in rows if r[0] == "2015-03-02" and (c is None or r[c])]
+    u, W, k, G, P, H, Y = pack(rr); w1 = W.mean(0); HP = perm(9999)
+    v = (w1*np.cos(2*np.pi*Y/H)).sum(); z = (w1*np.cos(2*np.pi*Y/HP)).sum(1)
+    print("  ", nm, len(Y), round(v, 3), round(z.mean(), 3), "p", (1+(z >= v-1e-12).sum())/10000, " by tag", {t: (sum(x[0] == t for x in k), round(np.mean([np.cos(2*np.pi*a/b) for a, b, x in zip(Y, H, k) if x[0] == t]), 2)) for t in sorted({x[0] for x in k})})
+    rec = [r for r in rows if r[0] != "2015-03-02" and (c is None or r[c])]; u, W, k, G, P, H, Y = pack(rec); w1 = W.mean(0); HP = perm(9999)
+    v = (w1*np.cos(2*np.pi*Y/H)).sum(); z = (w1*np.cos(2*np.pi*Y/HP)).sum(1); pv = np.cos(2*np.pi*Y/H).mean(); pz = np.cos(2*np.pi*Y/HP).mean(1)
+    print("     other dates", len(Y), round(v, 3), round(z.mean(), 3), "p", (1+(z >= v-1e-12).sum())/10000, " each return equal", round(pv, 3), round(pz.mean(), 3), "p", (1+(pz >= pv-1e-12).sum())/10000)
+# --- second addition, exploratory: what could make the 2 March cosine without a beat? ---
+print("F. exploratory: 2 March. Drift: H exchanged only among neighbours in time. Disturbance: samples within 0.8 s of any listed call left out of the fit")
+calls = defaultdict(list)
+for r in rd(ret): calls[r["Tag"][-4:]].append((float(r["TsTo"]), float(r["TsTo"]) + sum(float(r[f"ICI{j}"] or 0) for j in range(1, 41) if f"ICI{j}" in r)))
+def body2(tag, t, shift=0.):
+    hz, x = mats[tag]; e = int(np.ceil(round(t*hz, 6))); a = e-round(20*hz); w = x[a:e]; T = np.arange(a, e)/hz
+    keep = np.ones(len(T), bool)
+    for s, f in calls[tag]:
+        if s+shift < t: keep &= ~((T >= s+shift-.8) & (T <= f+shift+.8))
+    if keep.sum() < 80: return None
+    t0, Ds = design(hz); w = w[keep]; base = rss(t0[keep], w[:, :7]); R = np.array([rss(D[keep], w[:, :7]) for D in Ds])
+    a_ = 1-R[:, :3].sum(1)/base[:3].sum(); m_ = 1-R[:, 3:6].sum(1)/base[3:6].sum(); j, k = a_.argmax(), m_.argmax()
+    ok = a_[j] >= .3 and np.sqrt(base[:3].sum()/keep.sum()) >= .02
+    return 1/F[j], ok, ok and m_[k] >= .2 and abs(F[k]-F[j]) <= .0301, keep.sum()
+R3 = []; body("061b", 5000.)
+for (tag, rec), b in sorted(blocks.items()):
+    if tag != "061b": continue
+    for j, (t, i, own) in enumerate(b):
+        if j < 2 or j+1 == len(b) or not all(z[2] for z in b[j-2:j+2]): continue
+        g = [b[j-1][0]-b[j-2][0], t-b[j-1][0]]; y = b[j+1][0]-t
+        if not all(1.25 <= z <= 10 for z in g) or not 0 < y <= 15: continue
+        z = body(tag, t)
+        if z: R3.append((t, rec, z[0], z[1], z[2], sum(g)/2, y, body2(tag, t), body2(tag, t, 2.2)))
+def show(nm, t, H, P, Y):
+    n = len(H); v = np.cos(2*np.pi*Y/H).mean(); far = np.abs(t[:, None]-t[None]); C = np.cos(2*np.pi*Y[:, None]/H[None])
+    f = lambda lo, hi: [C[i][(far[i] >= lo) & (far[i] < hi)].mean() for i in range(n) if ((far[i] >= lo) & (far[i] < hi)).any()]
+    out = [round(v, 3)]
+    for w in (4, 6, 8):  # exchange inside runs of w returns next to each other in time
+        o = t.argsort(); z = np.empty(4999)
+        for m in range(4999):
+            HH = H.copy(); s = rng.integers(w)
+            for a in range(-s, n, w): ix = o[max(a, 0):a+w]; HH[ix] = H[rng.permutation(ix)]
+            z[m] = np.cos(2*np.pi*Y/HH).mean()
+        out.append(f"runs of {w}: {z.mean():.3f} p {(1+(z >= v-1e-12).sum())/5000:.4f}")
+    print("  ", nm, n, *out, "| H of calls at 1-20, 20-60, 60-300, >300 s:", *(round(float(np.mean(f(a, b))), 3) for a, b in ((1, 20), (20, 60), (60, 300), (300, 1e9))), "| cos with P for the gap", round(np.cos(2*np.pi*P/H).mean(), 3), "| corr H,gap", round(np.corrcoef(H, Y)[0, 1], 2), "H,P", round(np.corrcoef(H, P)[0, 1], 2))
+arr = lambda L: map(np.array, zip(*L))
+show("both sensors", *arr([(r[0], r[2], r[5], r[6]) for r in R3 if r[4]]))
+show("acceleration only", *arr([(r[0], r[2], r[5], r[6]) for r in R3 if r[3]]))
+for nm, c in (("calls left out", 7), ("sham, same gaps 2.2 s later", 8)):
+    show(nm+", both sensors", *arr([(r[0], r[c][0], r[5], r[6]) for r in R3 if r[c] and r[c][2]]))
+    show(nm+", rows of the page", *arr([(r[0], r[c][0], r[5], r[6]) for r in R3 if r[4] and r[c]]))
+t = np.array([r[0] for r in R3 if r[4]]); print("   the 37 returns span", round((t.max()-t.min())/60), "min; runs with gaps over 60 s:", 1+int((np.diff(np.sort(t)) > 60).sum()))
