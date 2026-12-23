@@ -1,0 +1,10 @@
+Written before the first run (2026-12-23). Published totals (5/5 or 4/5, 1/6) were known; author's programs and tables were not opened.
+Base reading of the text:
+ a mark's bin = floor(time / 0.5 ms) from file start; all marks (every whale) are moved to the strongest bin within +-24 bins
+ "from 7 ms before to 30 ms after" = bins -14 to +60, both included; "30 to 400 ms after" = 60 to 800 bins, both included
+ bins past the end of the file are missing; medians skip missing values
+ path delays 20 to 390 ms = bins 40 to 780 included; step limit floor(2.5*max(dt,0.5)/0.385)+1 bins, dt between call starts
+ random turn: each contrast row over bins 40..780 rolled by an integer 0..740; default_rng(1) started anew for each judged call; must be strictly above the best
+ window: starts from -30 s to +60 s included; later call 10 to 60 s included
+ shallow = no outcome; blank Focal = not the wearer
+Then vary: last blanked bin 52..68, phase of the 0.5 ms grid (0..29 samples), seed.
