@@ -35,3 +35,21 @@ This also limits the cause. The clicks in the table cannot shake a sensor before
 ## Amendment 3, after the run on the graft
 
 One verdict-bearing number of a live page changed on the graft and not on the sham: the corrected row of T-429 (`turn_path.py --reverse-pitch`, sign tail .006 to .30). One sham and one choice of donor are too few. Added for this program only, and exploratory: 10 shams with other random places, and 10 grafts that take the donor stretch at random within 60 s instead of the nearest one. I call the number dependent on the call samples only if the tail stays above .05 in at least 8 of 10 grafts and below .05 in at least 8 of 10 shams.
+
+## Result, 23 December 2026
+
+174 commands ran in all three versions or failed in a known way. 24 gave the same output in all three, five stopped on their own checks of published numbers, and nearly all others changed in both versions.
+
+I searched the outputs by program for changed pass or fail words, changed signs and p values that cross .05, and read the candidates by hand. I did not re-derive the verdict of every page. **I found no page whose verdict changes.** Single criteria move in `rare_turn.py` and `unanswered_turn.py`, and both rules still fail. `matched_turn.py` loses its development signal (tail .012 to .105, sham .013), and its page is already retired.
+
+One number of a live page moved: the corrected row of T-429 (`turn_path.py --reverse-pitch`).
+
+| Version | Gain at the call | Sign tail against the earlier window |
+| --- | ---: | ---: |
+| Published | +.0085 | .006 |
+| 10 random grafts | −.0036 to +.0041 | .017 to .396, above .05 in 7 |
+| 10 random shams | +.0125 to +.0207 | .0005 to .025, below .05 in 10 |
+
+**By the rule of amendment 3 this is not established:** it asked for 8 of 10 grafts. The gain at the call falls in every graft and in no sham, but I chose to look at that column after the run.
+
+The graft also removes real movement near calls. It cannot tell a sensor fault from a whale that moves differently while calls sound.
