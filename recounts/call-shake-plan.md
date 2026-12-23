@@ -31,3 +31,7 @@ New replacement, written before its run:
 The check of amendment 1 passed at the call itself (5.1% against 3.3% beside it, 12.9% before), but the second *before* the first click kept 6.3%. [Finer timing](call-shake-timing.py): on 1,350 calls with no other call in the 3.2 s before them, acceleration changes more from about 0.6 s before the first click, by 55% at the click, and is back near 25% at 1.4 s. So 0.2 s was too narrow. **The windows are now 0.8 s before the first click to 0.8 s after the last one**, in both versions.
 
 This also limits the cause. The clicks in the table cannot shake a sensor before they sound. A filter that spreads a disturbance over half a second, a clock offset of a tag, or a real movement before the call are open.
+
+## Amendment 3, after the run on the graft
+
+One verdict-bearing number of a live page changed on the graft and not on the sham: the corrected row of T-429 (`turn_path.py --reverse-pitch`, sign tail .006 to .30). One sham and one choice of donor are too few. Added for this program only, and exploratory: 10 shams with other random places, and 10 grafts that take the donor stretch at random within 60 s instead of the nearest one. I call the number dependent on the call samples only if the tail stays above .05 in at least 8 of 10 grafts and below .05 in at least 8 of 10 shams.
