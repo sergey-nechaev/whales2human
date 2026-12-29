@@ -1,0 +1,9 @@
+A to C: +0.028587 [-0.012590, +0.069765], shift rank 123/1000, without one encounter +0.0241 to +0.0352, 53 starts, 13 encounters
+B to C: +0.040174 [+0.006748, +0.073599], shift rank 7/1000, without one encounter +0.0342 to +0.0457, 53 starts, 13 encounters
+
+plane: -0.154 for the gap in B, -0.144 for X, 9.5% of the spread of Y at 45,825 moved placements
+the 53 histories are worth +0.0025
+B to C less the plane: +0.037635 [+0.006197, +0.069073], shift rank 9/1000, without one encounter +0.0328 to +0.0432, 53 starts, 13 encounters
+
+100 nearest histories of the same encounter: the 53 are worth +0.0036
+B to C less the nearest: +0.036970 [+0.006914, +0.067026], shift rank 7/1000, without one encounter +0.0332 to +0.0414, 53 starts, 13 encounters
