@@ -7,3 +7,7 @@ B to C less the plane: +0.037635 [+0.006197, +0.069073], shift rank 9/1000, with
 
 100 nearest histories of the same encounter: the 53 are worth +0.0036
 B to C less the nearest: +0.036970 [+0.006914, +0.067026], shift rank 7/1000, without one encounter +0.0332 to +0.0414, 53 starts, 13 encounters
+
+B to C, and how much of it the two readings of the history explain
+22 starts, three controls for every direction: +0.0293, the plane +0.0041, the 100 nearest +0.0096
+31 starts, the other starts: +0.0479, the plane +0.0014, the 100 nearest -0.0007

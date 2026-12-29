@@ -9,7 +9,9 @@ X, the change from A to B, Y, the change from B to C, and the log gap in B. Each
 placements of its encounter. What Y usually is after such a B and X is read from moved placements alone, in two ways:
 a plane in B and X fitted to all of them, and the mean Y of the 100 nearest ones of the same encounter (B and X in units of
 their spread). Y less that usual value then goes through the test of estimate.py. All 53 starts stay in.
+The last lines split the 53 by grid.csv: the starts that have three controls for every direction, and the others.
 """
+import csv
 import datetime
 import importlib.util
 import sys
@@ -33,9 +35,9 @@ rebuild, estimate = load("rebuild"), load("estimate")
 
 
 def placements(tables, study):
-    """one row for each start and placement with a paired direction: encounter, start, placement, X, Y, log gap in B"""
+    """one row for each start and placement with a paired direction: encounter, line of the start, placement, X, Y, log gap in B"""
     groups, keys, signals, _ = rebuild.read(tables, study)
-    rng, before, out, names, starts = np.random.default_rng(rebuild.FIRST), None, [], [], 0
+    rng, before, out, names = np.random.default_rng(rebuild.FIRST), None, [], []
     for station, name in keys:
         day = datetime.datetime.strptime(name[:8], "%Y%m%d").toordinal()
         if before is None or day - before > 2:
@@ -44,11 +46,10 @@ def placements(tables, study):
         rows, (t, v) = groups[station, name], signals[station, name]
         length, firsts = float(rows[0][1]["seconds"]), [float(r["first"]) for _, r in rows]
         offsets = np.r_[0.0, rng.uniform(0, length, rebuild.MOVES)]
-        for _, row in rows:
+        for line, row in rows:
             first, long = float(row["first"]), float(row["last"]) - float(row["first"])
             if row["out"] or abs(float(row["height"])) >= 70 or any(first - 30 <= o < first for o in firsts):
                 continue
-            starts += 1
             at = (first + offsets) % length
             for k in np.flatnonzero((at >= 15) & (at + long + 16 <= length)):
                 a, some = at[k], []
@@ -59,7 +60,7 @@ def placements(tables, study):
                     if old == new == "ok":
                         some.append((x, y, np.log(m)))
                 if some:
-                    out.append((len(names) - 1, starts, k, *np.mean(some, 0)))
+                    out.append((len(names) - 1, line, k, *np.mean(some, 0)))
     return np.array(out), names
 
 
@@ -98,6 +99,16 @@ def main():
     some = np.isin(enc, enc[~moved])
     print(f"\n100 nearest histories of the same encounter: the 53 are worth {near[~moved].mean():+.4f}")
     judge("B to C less the nearest", (Y - near)[some], enc[some], move[some], names)
+
+    controls = {}
+    with open(HERE / "grid.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            controls[int(r["line"])] = min(int(r["closest"]), controls.get(int(r["line"]), 3))
+    full = np.array([controls[int(line)] == 3 for line in data[~moved, 1]])
+    print("\nB to C, and how much of it the two readings of the history explain")
+    for words, on in (("three controls for every direction", full), ("the other starts", ~full)):
+        y, by_plane, by_near = (v[~moved][on].mean() for v in (Y, history @ slope, near))
+        print(f"{on.sum()} starts, {words}: {y:+.4f}, the plane {by_plane:+.4f}, the 100 nearest {by_near:+.4f}")
 
 
 if __name__ == "__main__":
